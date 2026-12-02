@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Casino Chip Counter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <div class="brand-lockup">
+          <img class="brand-logo" src="https://uploads.onecompiler.io/43hht3yq7/1796219142169/Screenshot%202026-12-02%2013.45.31.png" alt="Game night logo" onerror="this.hidden=true" />
+          <div>
+            <p class="eyebrow">GAME NIGHT</p>
+            <h1>Casino chip counter</h1>
+            <p class="subtitle">Count each player's chips and keep a running total.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="data-button" id="exportData" type="button">↓ Download data</button>
+          <button class="data-button" id="importData" type="button">↑ Upload data</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+          <button class="add-player" id="addPlayer" type="button">＋ Add player</button>
+        </div>
+      </header>
+
+      <section class="denomination-panel" aria-label="Chip values">
+        <div class="panel-heading">
+          <h2>Chip values</h2>
+          <span>Values used to calculate each total</span>
+        </div>
+        <div class="chip-list">
+          <div class="chip-item"><span class="chip red-gray"></span><span>Red / Gray</span><strong>2p</strong></div>
+          <div class="chip-item"><span class="chip gold"></span><span>Gold</span><strong>6p</strong></div>
+          <div class="chip-item"><span class="chip chrome"></span><span>Chrome</span><strong>10p</strong></div>
+          <div class="chip-item"><span class="chip black"></span><span>Black</span><strong>20p</strong></div>
+          <div class="chip-item"><span class="chip orange"></span><span>Orange</span><strong>50p</strong></div>
+          <div class="chip-item"><span class="chip light-blue"></span><span>Light blue</span><strong>£1</strong></div>
+          <div class="chip-item"><span class="chip yellow"></span><span>Yellow</span><strong>£5</strong></div>
+          <div class="chip-item"><span class="chip silver-stars">★</span><span>Silver + gold stars</span><strong>£10</strong></div>
+        </div>
+      </section>
+
+      <section class="tracker-panel" aria-label="Player totals">
+        <div class="tracker-heading">
+          <div>
+            <h2>Player totals</h2>
+            <p>Change a player's name, chip counts, or previous total at any time.</p>
+          </div>
+          <button class="reset-button" id="resetCounts" type="button">Clear chip counts</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="player-column">Player</th>
+                <th><span class="column-chip red-gray"></span>Red / Gray<br /><small>2p</small></th>
+                <th><span class="column-chip gold"></span>Gold<br /><small>6p</small></th>
+                <th><span class="column-chip chrome"></span>Chrome<br /><small>10p</small></th>
+                <th><span class="column-chip black"></span>Black<br /><small>20p</small></th>
+                <th><span class="column-chip orange"></span>Orange<br /><small>50p</small></th>
+                <th><span class="column-chip light-blue"></span>Light blue<br /><small>£1</small></th>
+                <th><span class="column-chip yellow"></span>Yellow<br /><small>£5</small></th>
+                <th><span class="column-chip silver-stars">★</span>Silver + stars<br /><small>£10</small></th>
+                <th class="money-column">Round total</th>
+                <th class="money-column">Session profit / loss</th>
+                <th class="money-column">Previous total</th>
+                <th class="money-column running-column">Running total</th>
+                <th class="remove-column"><span class="visually-hidden">Remove player</span></th>
+              </tr>
+            </thead>
+            <tbody id="playerRows"></tbody>
+            <tfoot>
+              <tr>
+                <th colspan="9">All players</th>
+                <td id="allRoundTotal">£0.00</td>
+                <td id="allSessionProfitLoss">£0.00</td>
+                <td>—</td>
+                <td id="allRunningTotal" class="running-total">£0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="table-note">Session profit / loss is this round's chip value minus the previous total. Chip quantities are whole numbers; previous totals are in pounds and pence.</p>
+      </section>
+
+      <section class="ticket-panel" aria-label="Ticket tracker">
+        <div class="ticket-heading">
+          <div>
+            <h2>Ticket tracker</h2>
+            <p>Track tickets by player, quantity, and price. Totals update automatically.</p>
+          </div>
+          <div class="ticket-actions">
+            <div class="ticket-total-wrap">Ticket total <strong id="ticketGrandTotal">£0.00</strong></div>
+            <button class="add-ticket" id="addTicket" type="button">＋ Add ticket</button>
+            <button class="reset-button" id="clearTickets" type="button">Clear tickets</button>
+          </div>
+        </div>
+        <div id="ticketRows" class="ticket-grid"></div>
+        <p id="emptyTickets" class="empty-tickets">No tickets yet. Add one to start tracking.</p>
+        <p class="table-note">Your player and ticket details are saved automatically on this device.</p>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
