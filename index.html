@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CounterCounter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="intro-overlay" id="introOverlay" aria-label="Casino chip counter introduction">
+      <div class="intro-letterbox top"></div>
+      <div class="intro-letterbox bottom"></div>
+      <div class="intro-spotlight"></div>
+      <canvas class="intro-dust" id="introDust" aria-hidden="true"></canvas>
+      <div class="intro-grain"></div>
+      <div class="intro-stage" id="introStage">
+        <div class="intro-emblem-wrap">
+          <div class="intro-emblem"><span>♠</span></div>
+        </div>
+        <h1 class="intro-title" id="introTitle">Casino chip counter</h1>
+        <div class="intro-slash"></div>
+        <div class="intro-suits">♠ ♥ ♦ ♣ :p </div>
+      </div>
+      <button class="intro-skip" id="introSkip" type="button">Skip ›</button>
+    </div>
+    <section class="auth-shell" id="authShell" aria-labelledby="authTitle" hidden>
+      <div class="auth-card">
+        <p class="eyebrow">GAME NIGHT</p>
+        <h1 id="authTitle">Enter admin PIN</h1>
+        <p class="auth-description">Enter the admin PIN to manage the shared player, chip, ticket, and game data. Player view stays available without it.</p>
+        <form id="authForm">
+          <label for="authPin">Admin PIN</label>
+          <input id="authPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required />
+          <button class="auth-submit" id="authSubmit" type="submit">Unlock admin controls</button>
+        </form>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <button class="auth-mode-button" id="authBack" type="button">← Back to player view</button>
+      </div>
+    </section>
+
+    <main class="app-shell" id="appShell" hidden>
+      <header class="page-header">
+        <div class="brand-lockup">
+          <img id="logo" class="brand-logo" src="https://uploads.onecompiler.io/43hht3yq7/45axe97k8/Designer.png" alt="Game night casino logo" onerror="this.hidden=true" />
+          <div>
+            <p class="eyebrow">GAME NIGHT</p>
+            <h1>Casino chip counter</h1>
+            <p class="subtitle">Count each player's chips and keep a running total.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="session-timer" id="sessionTimer" role="status">Session: 00:00:00</span>
+          <button class="data-button session-button" id="startSession" type="button" hidden>▶ Start session</button>
+          <button class="data-button session-button" id="endSession" type="button" hidden disabled>■ End session</button>
+          <button class="data-button" id="exportData" type="button" hidden>↓ Download data</button>
+          <button class="data-button" id="importData" type="button" hidden>↑ Upload data</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+          <button class="data-button sign-out-button" id="signOut" type="button">Lock admin</button>
+          <button class="add-player" id="addPlayer" type="button" hidden>＋ Add player</button>
+        </div>
+      </header>
+
+      <nav class="app-tabs" aria-label="Game sections">
+        <button class="app-tab" id="trackerTabButton" type="button" aria-selected="true">Player tracker</button>
+        <button class="app-tab" id="rouletteTabButton" type="button" aria-selected="false">🎡 Roulette</button>
+        <button class="app-tab" id="pachinkoTabButton" type="button" aria-selected="false">🔴 Pachinko</button>
+      </nav>
+
+      <div id="trackerTab">
+      <nav class="mode-switch" aria-label="Tracker mode">
+        <button id="editMode" type="button" aria-pressed="false">♠ Manage tracker</button>
+        <button id="viewMode" type="button" aria-pressed="true">◉ Player view</button>
+        <span id="modeDescription" class="mode-description">Manage players and tickets</span>
+      </nav>
+
+      <section class="updates-panel" aria-labelledby="updatesTitle">
+        <div class="updates-heading">
+          <div>
+            <h2 id="updatesTitle">Player updates</h2>
+            <p>Chip gains, cash-outs, and big wins appear here. Big wins are gains of £50 or more.</p>
+          </div>
+        </div>
+        <ol class="updates-list" id="playerUpdates" aria-live="polite" aria-relevant="additions"></ol>
+        <p class="updates-empty" id="emptyUpdates">No player updates yet.</p>
+      </section>
+
+      <section class="denomination-panel" aria-label="Chip values">
+        <div class="panel-heading">
+          <h2>Chip values</h2>
+          <span>Values used to calculate each total</span>
+        </div>
+        <div class="chip-list">
+          <div class="chip-item"><span class="chip red-gray"></span><span>Red / Gray</span><strong>2p</strong></div>
+          <div class="chip-item"><span class="chip gold"></span><span>Gold</span><strong>6p</strong></div>
+          <div class="chip-item"><span class="chip chrome"></span><span>Chrome</span><strong>10p</strong></div>
+          <div class="chip-item"><span class="chip black"></span><span>Black</span><strong>20p</strong></div>
+          <div class="chip-item"><span class="chip orange"></span><span>Orange</span><strong>50p</strong></div>
+          <div class="chip-item"><span class="chip light-blue"></span><span>Light blue</span><strong>£1</strong></div>
+          <div class="chip-item"><span class="chip yellow"></span><span>Yellow</span><strong>£5</strong></div>
+          <div class="chip-item"><span class="chip silver-stars">★</span><span>Silver + gold stars</span><strong>£10</strong></div>
+        </div>
+      </section>
+
+      <section class="tracker-panel" aria-label="Player totals">
+        <div class="tracker-heading">
+          <div>
+            <h2>Player totals</h2>
+            <p>Change a player's name, chip counts, or previous total at any time.</p>
+          </div>
+          <div class="tracker-tools">
+            <form class="chip-exchange-form" id="chipExchangeForm" hidden>
+              <label for="chipExchangePlayer">Set chip value for</label>
+              <select id="chipExchangePlayer" required></select>
+              <label class="visually-hidden" for="chipExchangeAmount">Target value in pounds</label>
+              <input id="chipExchangeAmount" type="number" min="0" step="0.01" placeholder="Amount (£)" required />
+              <button class="reset-button" type="submit">Exchange chips</button>
+            </form>
+            <button class="reset-button" id="resetCounts" type="button" hidden>Clear chip counts</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="player-column">Player</th>
+                <th class="money-column">Debt</th>
+                <th class="money-column">Add money</th>
+                <th class="money-column">Take out</th>
+                <th><span class="column-chip red-gray"></span>Red / Gray<br /><small>2p</small></th>
+                <th><span class="column-chip gold"></span>Gold<br /><small>6p</small></th>
+                <th><span class="column-chip chrome"></span>Chrome<br /><small>10p</small></th>
+                <th><span class="column-chip black"></span>Black<br /><small>20p</small></th>
+                <th><span class="column-chip orange"></span>Orange<br /><small>50p</small></th>
+                <th><span class="column-chip light-blue"></span>Light blue<br /><small>£1</small></th>
+                <th><span class="column-chip yellow"></span>Yellow<br /><small>£5</small></th>
+                <th><span class="column-chip silver-stars">★</span>Silver + stars<br /><small>£10</small></th>
+                <th class="money-column">Total chips</th>
+                <th class="money-column">Round total</th>
+                <th class="money-column">Session profit / loss</th>
+                <th class="money-column">Previous total</th>
+                <th class="money-column running-column">Running total</th>
+                <th class="remove-column"><span class="visually-hidden">Remove player</span></th>
+              </tr>
+            </thead>
+            <tbody id="playerRows"></tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">All players</th>
+                <td id="allDebtTotal" data-label="Debt">£0.00</td>
+                <td class="footer-spacer" colspan="10" aria-hidden="true"></td>
+                <td id="allChipCount" data-label="Total chips">0</td>
+                <td id="allRoundTotal" data-label="Round total">£0.00</td>
+                <td id="allSessionProfitLoss" data-label="Session profit / loss">£0.00</td>
+                <td data-label="Previous total">—</td>
+                <td id="allRunningTotal" class="running-total" data-label="Running total">£0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="table-note">Total chips shows the number of chips across all values. Round total includes chip value, money added or taken out, and Pachinko results; session profit / loss is that total minus the previous total. Enter an amount in pounds and use Add or Take out to apply it. Withdrawals cannot exceed the player's available balance. Exchange chips replaces the selected player's counts with the fewest chips that make the entered amount; values must be in 2p increments. Give a player a strike in Manage tracker; every third strike deducts £1 and resets their strike count. Outstanding debt is deducted from the running total and game balance, and freezes that player's bets until an admin confirms it is paid. Chip quantities are whole numbers; previous totals and debt amounts are in pounds and pence.</p>
+      </section>
+
+      <section class="ticket-panel" aria-label="Ticket tracker">
+        <div class="ticket-heading">
+          <div>
+            <h2>Ticket tracker</h2>
+            <p>Track tickets by player, quantity, and price. Totals update automatically.</p>
+          </div>
+          <div class="ticket-actions">
+            <div class="ticket-total-wrap">Ticket total <strong id="ticketGrandTotal">£0.00</strong></div>
+            <button class="add-ticket" id="addTicket" type="button">＋ Add ticket</button>
+            <button class="reset-button" id="clearTickets" type="button" hidden>Clear tickets</button>
+          </div>
+        </div>
+        <div id="ticketRows" class="ticket-grid"></div>
+        <p id="emptyTickets" class="empty-tickets">No tickets yet. Add one to start tracking.</p>
+        <p class="table-note">Your player and ticket details are saved automatically to your browser.</p>
+      </section>
+      </div>
+
+      <section class="roulette-panel" id="rouletteTab" aria-labelledby="rouletteTitle" hidden>
+        <div class="roulette-heading">
+          <div>
+            <p class="eyebrow">PLACE YOUR BET</p>
+            <h2 id="rouletteTitle">European roulette</h2>
+            <p>Choose one number or an even-money bet. Spins deduct the wager and credit winnings to the player's chip balance.</p>
+          </div>
+          <div class="roulette-bankroll">
+            <label for="roulettePlayer">Player</label>
+            <select id="roulettePlayer" aria-label="Player playing roulette"></select>
+            <span>Available balance</span>
+            <strong id="rouletteBalance">£0.00</strong>
+            <small id="rouletteDebtNotice" class="roulette-debt-notice" hidden>Betting is frozen until an admin confirms this player's debt is paid.</small>
+          </div>
+        </div>
+        <div class="roulette-game-layout">
+          <div class="roulette-board-wrap">
+            <div class="roulette-wheel" id="rouletteWheel" aria-label="Roulette wheel">
+              <span class="roulette-wheel-marker" aria-hidden="true">▼</span>
+              <div class="roulette-wheel-disc"></div>
+              <div class="roulette-ball-track"><span class="roulette-ball"></span></div>
+              <strong id="rouletteResultNumber" aria-live="polite">—</strong>
+            </div>
+            <div class="roulette-zero-row">
+              <button class="roulette-bet-choice roulette-zero" type="button" data-roulette-bet="number:0" aria-pressed="false">0</button>
+            </div>
+            <div class="roulette-number-grid" id="rouletteNumbers" aria-label="Choose a number"></div>
+            <div class="roulette-outside-bets" role="group" aria-label="Even-money bets">
+              <button class="roulette-bet-choice roulette-red" type="button" data-roulette-bet="red" aria-pressed="false">Red</button>
+              <button class="roulette-bet-choice roulette-black" type="button" data-roulette-bet="black" aria-pressed="false">Black</button>
+              <button class="roulette-bet-choice" type="button" data-roulette-bet="even" aria-pressed="false">Even</button>
+              <button class="roulette-bet-choice" type="button" data-roulette-bet="odd" aria-pressed="false">Odd</button>
+              <button class="roulette-bet-choice" type="button" data-roulette-bet="low" aria-pressed="false">1–18</button>
+              <button class="roulette-bet-choice" type="button" data-roulette-bet="high" aria-pressed="false">19–36</button>
+            </div>
+          </div>
+          <aside class="roulette-controls">
+            <p class="roulette-selection">Selected bet<strong id="rouletteSelection">Choose a number or bet</strong></p>
+            <label for="rouletteWager">Wager (£)</label>
+            <input id="rouletteWager" type="number" min="0.01" step="0.01" value="0.01" />
+            <div class="roulette-chip-controls" role="group" aria-label="Add chips to roulette wager">
+              <button type="button" data-roulette-chip="2"><span class="chip red-gray"></span>2p</button>
+              <button type="button" data-roulette-chip="6"><span class="chip gold"></span>6p</button>
+              <button type="button" data-roulette-chip="10"><span class="chip chrome"></span>10p</button>
+              <button type="button" data-roulette-chip="20"><span class="chip black"></span>20p</button>
+              <button type="button" data-roulette-chip="50"><span class="chip orange"></span>50p</button>
+              <button type="button" data-roulette-chip="100"><span class="chip light-blue"></span>£1</button>
+              <button type="button" data-roulette-chip="500"><span class="chip yellow"></span>£5</button>
+              <button type="button" data-roulette-chip="1000"><span class="chip silver-stars">★</span>£10</button>
+              <button type="button" id="clearRouletteWager">Clear wager</button>
+            </div>
+            <button class="roulette-spin" id="spinRoulette" type="button" disabled>Spin roulette</button>
+            <p class="roulette-result" id="rouletteMessage" role="status" aria-live="polite">Choose a bet to begin.</p>
+            <p class="roulette-footnote">A winning number pays 35 to 1 plus the returned stake. Red, black, odd, even, low, and high pay 1 to 1. Zero wins only a straight-up zero bet.</p>
+          </aside>
+        </div>
+        <section class="pachinko-history-panel" aria-labelledby="rouletteHistoryTitle">
+          <h3 id="rouletteHistoryTitle">Recent spins</h3>
+          <ol id="rouletteHistory" class="pachinko-history"><li>No spins yet.</li></ol>
+        </section>
+      </section>
+
+      <section class="pachinko-panel" id="pachinkoTab" aria-labelledby="pachinkoTitle" hidden>
+        <div class="pachinko-heading">
+          <div>
+            <p class="eyebrow">DROP THE BALL</p>
+            <h2 id="pachinkoTitle">Lucky pachinko</h2>
+            <p>Choose a player and wager, then watch the ball find a prize slot.</p>
+          </div>
+          <div class="pachinko-bankroll">
+            <label for="pachinkoPlayer">Player</label>
+            <select id="pachinkoPlayer" aria-label="Player playing pachinko"></select>
+            <span>Available balance</span>
+            <strong id="pachinkoBalance">£0.00</strong>
+            <small id="pachinkoDebtNotice" class="roulette-debt-notice" hidden>Betting is frozen until an admin confirms this player's debt is paid.</small>
+          </div>
+        </div>
+        <div class="pachinko-layout">
+          <div class="pachinko-machine" aria-label="Pachinko prize board">
+            <div class="pachinko-ball" id="pachinkoBall" aria-hidden="true"></div>
+            <div class="pachinko-pegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="pachinko-slots" aria-label="Prize multipliers">
+              <span>10×</span><span>½×</span><span>1×</span><span>2×</span><span>5×</span><span>2×</span><span>5×</span><span>2×</span><span>1×</span><span>½×</span><span>10×</span>
+            </div>
+          </div>
+          <aside class="pachinko-controls">
+            <p class="pachinko-result" id="pachinkoResult" role="status" aria-live="polite">Set your wager and drop the ball.</p>
+            <label for="pachinkoWager">Wager (£)</label>
+            <input id="pachinkoWager" type="number" min="0.01" step="0.01" value="0.01" />
+            <div class="roulette-chip-controls" role="group" aria-label="Add chips to Pachinko wager">
+              <button type="button" data-pachinko-chip="2"><span class="chip red-gray"></span>2p</button>
+              <button type="button" data-pachinko-chip="6"><span class="chip gold"></span>6p</button>
+              <button type="button" data-pachinko-chip="10"><span class="chip chrome"></span>10p</button>
+              <button type="button" data-pachinko-chip="20"><span class="chip black"></span>20p</button>
+              <button type="button" data-pachinko-chip="50"><span class="chip orange"></span>50p</button>
+              <button type="button" data-pachinko-chip="100"><span class="chip light-blue"></span>£1</button>
+              <button type="button" data-pachinko-chip="500"><span class="chip yellow"></span>£5</button>
+              <button type="button" data-pachinko-chip="1000"><span class="chip silver-stars">★</span>£10</button>
+              <button type="button" id="clearPachinkoWager">Clear wager</button>
+            </div>
+            <button class="pachinko-drop" id="dropPachinkoBall" type="button">🔴 Drop the ball</button>
+            <p class="pachinko-payout-note">The two outer 10× jackpot slots are extremely rare. Wagers are deducted from the tracker when play starts; payouts are added back as chips when the result lands.</p>
+          </aside>
+        </div>
+        <section class="pachinko-history-panel" aria-labelledby="pachinkoHistoryTitle">
+          <h3 id="pachinkoHistoryTitle">Recent drops</h3>
+          <ol id="pachinkoHistory" class="pachinko-history"><li>No drops yet.</li></ol>
+        </section>
+      </section>
+
+      <dialog class="debt-dialog" id="debtDialog" aria-labelledby="debtDialogTitle">
+        <form id="debtForm">
+          <h2 id="debtDialogTitle">Add player debt</h2>
+          <label for="debtPlayer">Player</label>
+          <select id="debtPlayer" required></select>
+          <label for="debtAmount">Debt amount (£)</label>
+          <input id="debtAmount" type="number" min="0.01" step="0.01" value="0.01" required />
+          <div class="debt-dialog-actions">
+            <button class="data-button" id="cancelDebt" type="button">Cancel</button>
+            <button class="add-ticket" type="submit">Add debt</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
